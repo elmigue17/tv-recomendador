@@ -48,18 +48,63 @@ Responde SOLO con JSON válido, sin texto ni \`\`\`:
   return JSON.parse(texto.match(/\{[\s\S]*\}/)[0]);
 }
 
+// Tope diario de llamadas a Claude: la URL es publica y la key la paga Miguel.
+const TOPE_DIARIO = Number(process.env.TOPE_DIARIO || 80);
+let dia = "", usadas = 0;
+function gastar() {
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (hoy !== dia) { dia = hoy; usadas = 0; }
+  if (usadas >= TOPE_DIARIO) throw new Error("Se alcanzó el tope de hoy, prueba mañana");
+  usadas++;
+}
+
+// Busca la ficha oficial del titulo en disneyplus.com. Solo devuelve enlaces
+// que vinieron en los resultados de la busqueda, nunca uno inventado.
+const enlaces = new Map();
+async function buscarEnlace(titulo, anio, tipo) {
+  const clave = `${titulo}|${anio}|${tipo}`.toLowerCase();
+  if (enlaces.has(clave)) return enlaces.get(clave);
+  gastar();
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    signal: AbortSignal.timeout(45000),
+    body: JSON.stringify({
+      model: "claude-sonnet-5-5", max_tokens: 2000,
+      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2, allowed_domains: ["disneyplus.com"] }],
+      messages: [{ role: "user", content: `Busca en disneyplus.com la ficha principal (URL con /browse/entity-) de esta ${tipo === "serie" ? "serie" : "película"}: "${titulo}" (${anio}). No sirven trailers, recaps, extras ni otra versión. Responde solo con la URL, o NO si no aparece.` }]
+    })
+  });
+  if (!res.ok) throw new Error(`Claude ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  const re = /entity-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
+  const vistos = new Set(data.content
+    .filter(b => b.type === "web_search_tool_result" && Array.isArray(b.content))
+    .flatMap(b => b.content).map(r => (r.url || "").match(re)?.[0]).filter(Boolean));
+  const elegido = data.content.filter(b => b.type === "text").map(b => b.text).join("").match(re)?.[0];
+  const url = elegido && vistos.has(elegido) ? `https://www.disneyplus.com/browse/${elegido}` : null;
+  if (url) enlaces.set(clave, url);
+  return url;
+}
+
 const server = createServer(async (req, res) => {
   if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     return res.end(PAGE);
   }
-  if (req.method === "POST" && req.url === "/api/recomendar") {
+  if (req.method === "POST" && (req.url === "/api/recomendar" || req.url === "/api/enlace")) {
     let body = "";
-    req.on("data", c => body += c);
+    req.on("data", c => { body += c; if (body.length > 5000) req.destroy(); });
     req.on("end", async () => {
       try {
-        const { respuestas = [], preguntas = [] } = JSON.parse(body || "{}");
-        const out = await recomendar(respuestas, preguntas);
+        const pedido = JSON.parse(body || "{}");
+        let out;
+        if (req.url === "/api/enlace") {
+          out = { url: await buscarEnlace(String(pedido.titulo || "").slice(0, 120), Number(pedido.anio) || "", pedido.tipo) };
+        } else {
+          gastar();
+          out = await recomendar(pedido.respuestas || [], pedido.preguntas || []);
+        }
         res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
         res.end(JSON.stringify(out));
       } catch (e) {

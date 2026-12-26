@@ -1,7 +1,9 @@
 package com.zolvinta.quevemos;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -63,6 +65,25 @@ public class MainActivity extends Activity {
 
     // Puente para que la pagina abra Disney+ al elegir un titulo
     private class Bridge {
+        // Abre la ficha exacta; solo acepta enlaces de Disney+
+        @JavascriptInterface
+        public void abrirEnlace(final String url) {
+            if (url == null || !url.startsWith("https://www.disneyplus.com/")) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    i.setPackage("com.disney.disneyplus");
+                    try {
+                        startActivity(i);
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(MainActivity.this,
+                                "Disney+ no está instalada", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void abrirDisney(final String titulo) {
             runOnUiThread(new Runnable() {
