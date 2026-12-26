@@ -238,9 +238,23 @@ function renderResultados(items, resumen) {
         <span class="why">${it.porque}</span><span class="play">▶ Abrir en Disney+</span></div>`;
     grid.appendChild(c);
   });
+  [...grid.querySelectorAll(".card")].forEach((c, i) => c.addEventListener("click", () => abrir(items[i])));
   const again = stage.querySelector("#again");
   again.addEventListener("click", reiniciar);
   setNav([...grid.querySelectorAll(".card"), again], 0);
+}
+
+// Al elegir una peli: si corre dentro de la app nativa, abre Disney+; si no, avisa.
+function abrir(item) {
+  if (window.AndroidTV && window.AndroidTV.abrirDisney) {
+    window.AndroidTV.abrirDisney(item ? item.titulo : "");
+    return;
+  }
+  const t = document.createElement("div");
+  t.textContent = "Abrí Disney+ y busca: " + (item ? item.titulo : "");
+  t.style.cssText = "position:fixed;left:50%;bottom:7%;transform:translateX(-50%);background:var(--accent);color:#2a0f06;font-weight:700;padding:12px 22px;border-radius:999px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
 }
 
 function reiniciar(){ paso=0; respuestas.length=0; renderPregunta(); }
