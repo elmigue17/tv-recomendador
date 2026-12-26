@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>¿Qué vemos hoy?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* App de TV, un solo mundo visual oscuro: "noche de cine en pareja".
+     Layout: header + fila de moods + grilla de 4 tarjetas, navegable con el control. */
+  :root {
+    --bg: #0e1230;
+    --bg-2: #161b42;
+    --card: #1c2250;
+    --card-focus: #242c66;
+    --ink: #f4f1ea;
+    --muted: #a7acce;
+    --accent: #ff7a59;
+    --accent-2: #ffd27a;
+    --ok: #57d9a3;
+    --warn: #ffc24b;
+    --line: rgba(255,255,255,0.10);
+    --disney: #3ba3ff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background:
+      radial-gradient(1200px 700px at 80% -10%, #28205a 0%, rgba(40,32,90,0) 60%),
+      radial-gradient(900px 600px at 0% 110%, #2a1840 0%, rgba(42,24,64,0) 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Hanken Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.2vh, 28px);
+    padding: clamp(18px, 3vw, 44px) clamp(18px, 3.4vw, 56px);
+    min-height: 0;
+  }
+
+  /* Header */
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .brand { display: flex; flex-direction: column; gap: 4px; }
+  .eyebrow { font-size: clamp(.72rem,1.1vw,.9rem); letter-spacing: .18em; text-transform: uppercase; color: var(--accent-2); font-weight: 600; }
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+    line-height: 1;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .status { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+  .plat {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(59,163,255,0.14);
+    border: 1px solid rgba(59,163,255,0.4);
+    color: #cfe6ff;
+    padding: 8px 14px; border-radius: 999px;
+    font-weight: 600; font-size: clamp(.8rem,1.1vw,.95rem);
+  }
+  .plat .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--disney); }
+  .clock { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; font-size: clamp(.9rem,1.3vw,1.1rem); }
+
+  /* Moods */
+  .moods { display: flex; gap: clamp(8px,1vw,14px); flex-wrap: wrap; }
+  .mood {
+    appearance: none; border: 1px solid var(--line); background: var(--bg-2);
+    color: var(--muted); font-family: inherit; font-weight: 600;
+    font-size: clamp(.85rem,1.2vw,1.05rem);
+    padding: 10px 20px; border-radius: 999px; cursor: pointer;
+    transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .mood[aria-pressed="true"] { background: var(--accent); color: #2a0f06; border-color: var(--accent); }
+  .mood:focus-visible, .mood.nav-focus { outline: none; transform: translateY(-2px) scale(1.04); border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(255,210,122,.45); }
+
+  /* Grid */
+  .grid {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px,1.4vw,22px);
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+  }
+  .card:focus-visible, .card.nav-focus {
+    outline: none; transform: translateY(-6px) scale(1.025);
+    background: var(--card-focus); border-color: var(--accent);
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 0 3px rgba(255,122,89,.55);
+  }
+  .poster {
+    position: relative; aspect-ratio: 16 / 10; display: flex; align-items: flex-end;
+    padding: 14px; color: #fff;
+  }
+  .poster .ptitle {
+    font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-size: clamp(1rem, 1.7vw, 1.5rem); line-height: 1.02; text-wrap: balance;
+    text-shadow: 0 2px 14px rgba(0,0,0,.5);
+  }
+  .poster .tag {
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(0,0,0,.42); backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,.22);
+    padding: 4px 10px; border-radius: 999px;
+    font-size: clamp(.62rem,.85vw,.74rem); font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .avail {
+    position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(0,0,0,.42); backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,.22);
+    padding: 4px 10px; border-radius: 999px; font-size: clamp(.6rem,.82vw,.72rem); font-weight: 700;
+  }
+  .avail .d { width: 7px; height: 7px; border-radius: 50%; }
+  .avail.alta .d { background: var(--ok); }
+  .avail.media .d { background: var(--warn); }
+  .avail.baja .d { background: var(--muted); }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .meta { color: var(--muted); font-size: clamp(.72rem,.95vw,.86rem); font-weight: 600; }
+  .why { font-size: clamp(.8rem,1.05vw,.98rem); line-height: 1.32; color: #e7e4f4; }
+  .play {
+    margin-top: auto; display: inline-flex; align-items: center; gap: 8px;
+    color: var(--accent-2); font-weight: 700; font-size: clamp(.78rem,1vw,.92rem);
+    opacity: 0; transform: translateY(4px); transition: opacity .16s ease, transform .16s ease;
+  }
+  .card.nav-focus .play, .card:focus-visible .play { opacity: 1; transform: translateY(0); }
+
+  footer { color: var(--muted); font-size: clamp(.72rem,1vw,.85rem); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hint { display: inline-flex; align-items: center; gap: 7px; }
+  kbd {
+    background: var(--bg-2); border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 6px; padding: 1px 7px; font-family: inherit; font-weight: 700; font-size: .85em; color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); overflow-y: auto; } body { overflow: auto; } }
+  @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="eyebrow">Recomendado por IA según tu suscripción</span>
+        <h1>¿Qué vemos hoy?</h1>
+      </div>
+      <div class="status">
+        <span class="plat"><span class="dot"></span> Disney+</span>
+        <span class="clock" id="clock">21:40</span>
+      </div>
+    </header>
+
+    <nav class="moods" id="moods" aria-label="Elige el plan de hoy"></nav>
+
+    <main class="grid" id="grid" aria-live="polite"></main>
+
+    <footer>
+      <span class="hint">Muévete con <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> y abre con <kbd>OK</kbd></span>
+      <span>·</span>
+      <span id="note">Ejemplos reales generados ahora con tu Disney+. En la app, Claude los arma en vivo según tu pedido.</span>
+    </footer>
+  </div>
+
+<script>
+const SETS = __SETS__;
+
+// Gradientes por género, para la carátula
+function gradFor(genero) {
+  const g = (genero || "").toLowerCase();
+  if (g.includes("document")) return "linear-gradient(145deg,#0f5e5a,#1aa39a 70%)";
+  if (g.includes("acción") || g.includes("accion") || g.includes("aventura")) return "linear-gradient(145deg,#7a1f3d,#ff5a3c 75%)";
+  if (g.includes("comedia")) return "linear-gradient(145deg,#b5651d,#ffb547 75%)";
+  if (g.includes("misterio") || g.includes("suspenso") || g.includes("thriller")) return "linear-gradient(145deg,#1f2a5a,#5a6bff 80%)";
+  if (g.includes("musical") || g.includes("romance")) return "linear-gradient(145deg,#6a1f5a,#ff7ab0 78%)";
+  if (g.includes("ciencia")) return "linear-gradient(145deg,#15324f,#2bb6d8 80%)";
+  if (g.includes("histó") || g.includes("histo") || g.includes("drama")) return "linear-gradient(145deg,#2a2342,#8a6bff 82%)";
+  if (g.includes("anima")) return "linear-gradient(145deg,#243b8a,#ffc24b 95%)";
+  return "linear-gradient(145deg,#2a2f66,#6a74d6 80%)";
+}
+const AVAIL_LABEL = { alta: "En Disney+", media: "Casi seguro", baja: "Por confirmar" };
+
+const moodsEl = document.getElementById("moods");
+const gridEl = document.getElementById("grid");
+const labels = Object.keys(SETS);
+let activeMood = 0;
+
+labels.forEach((label, i) => {
+  const b = document.createElement("button");
+  b.className = "mood"; b.type = "button"; b.textContent = label;
+  b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  b.dataset.i = i;
+  b.addEventListener("click", () => selectMood(i));
+  moodsEl.appendChild(b);
+});
+
+function selectMood(i) {
+  activeMood = i;
+  [...moodsEl.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
+  render(labels[i]);
+}
+
+function render(label) {
+  gridEl.innerHTML = "";
+  SETS[label].forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card"; card.tabIndex = 0;
+    const tipo = item.tipo === "serie" ? "Serie" : "Película";
+    const av = (item.confianza || "media");
+    card.innerHTML = `
+      <div class="poster" style="background:${gradFor(item.genero)}">
+        <span class="tag">${tipo}</span>
+        <span class="avail ${av}"><span class="d"></span>${AVAIL_LABEL[av] || "Casi seguro"}</span>
+        <span class="ptitle">${item.titulo}</span>
+      </div>
+      <div class="body">
+        <span class="meta">${item.anio} · ${item.genero} · ${item.duracion}</span>
+        <span class="why">${item.porque}</span>
+        <span class="play">▶ Abrir en Disney+</span>
+      </div>`;
+    gridEl.appendChild(card);
+  });
+}
+
+// Navegación tipo control remoto (D-pad)
+let row = 0, col = 0; // row 0 = moods, row 1 = tarjetas
+function focusables() {
+  return { moods: [...moodsEl.children], cards: [...gridEl.children] };
+}
+function applyFocus() {
+  const { moods, cards } = focusables();
+  [...moods, ...cards].forEach(el => el.classList.remove("nav-focus"));
+  if (row === 0) { const el = moods[Math.min(col, moods.length - 1)]; el && el.classList.add("nav-focus") && el.focus(); if (el) el.focus(); }
+  else { const el = cards[Math.min(col, cards.length - 1)]; if (el) { el.classList.add("nav-focus"); el.focus(); } }
+}
+document.addEventListener("keydown", (e) => {
+  const { moods, cards } = focusables();
+  const keys = ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," "];
+  if (!keys.includes(e.key)) return;
+  e.preventDefault();
+  if (e.key === "ArrowRight") { const n = row === 0 ? moods.length : cards.length; col = Math.min(col + 1, n - 1); }
+  else if (e.key === "ArrowLeft") { col = Math.max(col - 1, 0); }
+  else if (e.key === "ArrowDown") { if (row === 0) { row = 1; col = Math.min(col, cards.length - 1); } }
+  else if (e.key === "ArrowUp") { if (row === 1) { row = 0; col = Math.min(col, moods.length - 1); } }
+  else if (e.key === "Enter" || e.key === " ") {
+    if (row === 0) selectMood(col);
+  }
+  applyFocus();
+});
+
+// Reloj
+function tick() {
+  const d = new Date();
+  document.getElementById("clock").textContent =
+    String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+tick(); setInterval(tick, 10000);
+
+selectMood(0);
+</script>
+</body>
+</html>

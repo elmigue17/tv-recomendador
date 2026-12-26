@@ -1,0 +1,192 @@
+{
+  "En pareja": [
+    {
+      "titulo": "Up: Una aventura de altura",
+      "tipo": "pelicula",
+      "anio": 2009,
+      "genero": "Animación / Aventura / Drama",
+      "duracion": "96 min",
+      "porque": "Conmovedora historia de amor y duelo que los hará reír y llorar juntos.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Soul",
+      "tipo": "pelicula",
+      "anio": 2020,
+      "genero": "Animación / Fantasía / Comedia dramática",
+      "duracion": "100 min",
+      "porque": "Reflexión cálida sobre la vida y sus pequeños momentos, ideal para conversar después.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Only Murders in the Building",
+      "tipo": "serie",
+      "anio": 2021,
+      "genero": "Comedia / Misterio",
+      "duracion": "3 temporadas, ~35 min por episodio",
+      "porque": "Misterio ligero y encantador, perfecto para maratonear acurrucados sin mucha tensión.",
+      "confianza": "media"
+    },
+    {
+      "titulo": "El gran showman",
+      "tipo": "pelicula",
+      "anio": 2017,
+      "genero": "Musical / Drama / Romance",
+      "duracion": "105 min",
+      "porque": "Música emotiva y una historia inspiradora para una noche tranquila y romántica.",
+      "confianza": "media"
+    }
+  ],
+  "Para reír": [
+    {
+      "titulo": "Modern Family",
+      "tipo": "serie",
+      "anio": 2009,
+      "genero": "Comedia familiar",
+      "duracion": "11 temporadas, ~22 min por episodio",
+      "porque": "Episodios cortos y ocurrentes, perfectos para maratonear en pareja sin pensar mucho.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Abbott Elementary",
+      "tipo": "serie",
+      "anio": 2021,
+      "genero": "Comedia de oficina",
+      "duracion": "~22 min por episodio",
+      "porque": "Humor cálido y personajes entrañables que dan ganas de seguir viendo.",
+      "confianza": "media"
+    },
+    {
+      "titulo": "Free Guy",
+      "tipo": "pelicula",
+      "anio": 2021,
+      "genero": "Comedia de acción",
+      "duracion": "115 min",
+      "porque": "Divertida, romántica y con mucha acción ligera para disfrutar juntos.",
+      "confianza": "media"
+    },
+    {
+      "titulo": "Mi pobre angelito (Home Alone)",
+      "tipo": "pelicula",
+      "anio": 1990,
+      "genero": "Comedia clásica",
+      "duracion": "103 min",
+      "porque": "Un clásico que siempre arranca carcajadas y buena nostalgia compartida.",
+      "confianza": "alta"
+    }
+  ],
+  "Acción": [
+    {
+      "titulo": "Avengers: Endgame",
+      "tipo": "pelicula",
+      "anio": 2019,
+      "genero": "Acción / Superhéroes",
+      "duracion": "181 min",
+      "porque": "Batallas épicas y emoción a tope, ideal para ver en pareja.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Indiana Jones y los cazadores del arca perdida",
+      "tipo": "pelicula",
+      "anio": 1981,
+      "genero": "Aventura / Acción",
+      "duracion": "115 min",
+      "porque": "Aventura clásica con persecuciones y trampas que mantienen la adrenalina constante.",
+      "confianza": "media"
+    },
+    {
+      "titulo": "Andor",
+      "tipo": "serie",
+      "anio": 2022,
+      "genero": "Ciencia ficción / Acción",
+      "duracion": "2 temporadas, ~45 min por episodio",
+      "porque": "Espionaje y rebelión con tensión constante, perfecta para maratonear juntos.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Piratas del Caribe: La maldición del Perla Negra",
+      "tipo": "pelicula",
+      "anio": 2003,
+      "genero": "Aventura / Fantasía",
+      "duracion": "143 min",
+      "porque": "Duelos, tesoros y humor; aventura en alta mar muy entretenida.",
+      "confianza": "media"
+    }
+  ],
+  "Documental": [
+    {
+      "titulo": "Free Solo",
+      "tipo": "pelicula",
+      "anio": 2018,
+      "genero": "Documental de aventura",
+      "duracion": "100 min",
+      "porque": "Alex Honnold escala El Capitán sin cuerdas; tensión y emoción en cada minuto.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Secrets of the Whales",
+      "tipo": "serie",
+      "anio": 2021,
+      "genero": "Documental de naturaleza",
+      "duracion": "4 episodios de 45 min",
+      "porque": "Imágenes impresionantes de la cultura y la inteligencia de las ballenas.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "The Rescue",
+      "tipo": "pelicula",
+      "anio": 2021,
+      "genero": "Documental de supervivencia",
+      "duracion": "107 min",
+      "porque": "El rescate real de los niños atrapados en la cueva de Tailandia.",
+      "confianza": "media"
+    },
+    {
+      "titulo": "Welcome to Earth",
+      "tipo": "serie",
+      "anio": 2021,
+      "genero": "Documental de exploración",
+      "duracion": "6 episodios de 50 min",
+      "porque": "Will Smith recorre los lugares más extremos y asombrosos del planeta.",
+      "confianza": "media"
+    }
+  ],
+  "Sorpréndeme": [
+    {
+      "titulo": "Only Murders in the Building",
+      "tipo": "serie",
+      "anio": 2021,
+      "genero": "Comedia / Misterio",
+      "duracion": "10 episodios de ~35 min por temporada",
+      "porque": "Misterio con humor: vecinos resolviendo crímenes para su podcast, ideal para reír juntos.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Shōgun",
+      "tipo": "serie",
+      "anio": 2024,
+      "genero": "Drama histórico",
+      "duracion": "10 episodios de ~60 min",
+      "porque": "Intriga política en el Japón feudal, tensa, bellísima y muy adictiva.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Soul",
+      "tipo": "pelicula",
+      "anio": 2020,
+      "genero": "Animación / Fantasía",
+      "duracion": "100 min",
+      "porque": "Animación profunda y emotiva sobre jazz y sentido de la vida.",
+      "confianza": "alta"
+    },
+    {
+      "titulo": "Prey",
+      "tipo": "pelicula",
+      "anio": 2022,
+      "genero": "Acción / Ciencia ficción",
+      "duracion": "100 min",
+      "porque": "Thriller de supervivencia con una heroína comanche contra un Depredador; adrenalina pura.",
+      "confianza": "media"
+    }
+  ]
+}

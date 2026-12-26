@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>¿Qué vemos hoy?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0e1230; --bg-2: #161b42; --card: #1c2250; --card-focus: #242c66;
+    --ink: #f4f1ea; --muted: #a7acce; --accent: #ff7a59; --accent-2: #ffd27a;
+    --ok: #57d9a3; --warn: #ffc24b; --line: rgba(255,255,255,0.10); --disney: #3ba3ff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background:
+      radial-gradient(1200px 700px at 80% -10%, #28205a 0%, rgba(40,32,90,0) 60%),
+      radial-gradient(900px 600px at 0% 110%, #2a1840 0%, rgba(42,24,64,0) 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Hanken Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .wrap { flex: 1; display: flex; flex-direction: column; gap: clamp(14px,2.2vh,28px);
+    padding: clamp(18px,3vw,44px) clamp(18px,3.4vw,56px); min-height: 0; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .brand { display: flex; flex-direction: column; gap: 4px; }
+  .eyebrow { font-size: clamp(.72rem,1.1vw,.9rem); letter-spacing: .18em; text-transform: uppercase; color: var(--accent-2); font-weight: 600; }
+  h1 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(1.9rem,4.6vw,3.4rem); line-height: 1; margin: 0; text-wrap: balance; }
+  .status { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+  .plat { display: inline-flex; align-items: center; gap: 8px; background: rgba(59,163,255,0.14);
+    border: 1px solid rgba(59,163,255,0.4); color: #cfe6ff; padding: 8px 14px; border-radius: 999px;
+    font-weight: 600; font-size: clamp(.8rem,1.1vw,.95rem); }
+  .plat .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--disney); }
+  .clock { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; font-size: clamp(.9rem,1.3vw,1.1rem); }
+
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* --- TEST --- */
+  .test { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(18px,3vh,36px); max-width: 1100px; margin: 0 auto; width: 100%; }
+  .progress { display: flex; gap: 8px; }
+  .progress i { height: 5px; flex: 1; border-radius: 999px; background: var(--bg-2); transition: background .25s ease; }
+  .progress i.done { background: var(--accent); }
+  .q { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(1.6rem,3.6vw,2.8rem); line-height: 1.05; text-wrap: balance; margin: 0; }
+  .qsub { color: var(--muted); font-size: clamp(.9rem,1.3vw,1.1rem); margin-top: -10px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: clamp(10px,1.4vw,18px); }
+  .opt { appearance: none; text-align: left; background: var(--card); border: 1px solid var(--line); color: var(--ink);
+    border-radius: 16px; padding: clamp(16px,2vw,24px); cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; gap: 6px; transition: transform .14s ease, background .14s ease, border-color .14s ease, box-shadow .14s ease; }
+  .opt .big { font-size: clamp(1.05rem,1.5vw,1.3rem); font-weight: 700; }
+  .opt .small { color: var(--muted); font-size: clamp(.78rem,1vw,.92rem); }
+  .opt:focus-visible, .opt.nav-focus { outline: none; transform: translateY(-4px) scale(1.02); background: var(--card-focus);
+    border-color: var(--accent); box-shadow: 0 14px 34px rgba(0,0,0,.4), 0 0 0 3px rgba(255,122,89,.5); }
+  .backrow { display: flex; }
+  .back { appearance: none; background: none; border: none; color: var(--muted); font-family: inherit; font-weight: 600;
+    font-size: clamp(.85rem,1.1vw,1rem); cursor: pointer; padding: 8px 4px; }
+  .back:focus-visible, .back.nav-focus { outline: none; color: var(--accent-2); text-decoration: underline; }
+
+  /* --- LOADING --- */
+  .loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; }
+  .spin { width: 54px; height: 54px; border-radius: 50%; border: 4px solid var(--bg-2); border-top-color: var(--accent); animation: sp 1s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .loading .big { font-family: "Fraunces", Georgia, serif; font-size: clamp(1.4rem,3vw,2.2rem); }
+  .loading .small { color: var(--muted); }
+
+  /* --- RESULTS --- */
+  .results { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(12px,2vh,20px); }
+  .rhead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .rtitle { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(1.3rem,2.6vw,2rem); }
+  .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px,1.4vw,22px); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+    display: flex; flex-direction: column; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease; }
+  .card:focus-visible, .card.nav-focus { outline: none; transform: translateY(-6px) scale(1.025); background: var(--card-focus);
+    border-color: var(--accent); box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 0 3px rgba(255,122,89,.55); }
+  .poster { position: relative; aspect-ratio: 16/10; display: flex; align-items: flex-end; padding: 14px; color: #fff; }
+  .poster .ptitle { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(1rem,1.7vw,1.5rem); line-height: 1.02; text-wrap: balance; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
+  .poster .tag { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.42); border: 1px solid rgba(255,255,255,.22);
+    padding: 4px 10px; border-radius: 999px; font-size: clamp(.62rem,.85vw,.74rem); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .avail { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.42);
+    border: 1px solid rgba(255,255,255,.22); padding: 4px 10px; border-radius: 999px; font-size: clamp(.6rem,.82vw,.72rem); font-weight: 700; }
+  .avail .d { width: 7px; height: 7px; border-radius: 50%; }
+  .avail.alta .d { background: var(--ok); } .avail.media .d { background: var(--warn); } .avail.baja .d { background: var(--muted); }
+  .cbody { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .meta { color: var(--muted); font-size: clamp(.72rem,.95vw,.86rem); font-weight: 600; }
+  .why { font-size: clamp(.8rem,1.05vw,.98rem); line-height: 1.32; color: #e7e4f4; }
+  .play { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--accent-2); font-weight: 700;
+    font-size: clamp(.78rem,1vw,.92rem); opacity: 0; transform: translateY(4px); transition: opacity .16s ease, transform .16s ease; }
+  .card.nav-focus .play, .card:focus-visible .play { opacity: 1; transform: translateY(0); }
+  .again { appearance: none; background: var(--accent); color: #2a0f06; border: none; border-radius: 999px; font-family: inherit;
+    font-weight: 700; font-size: clamp(.85rem,1.1vw,1rem); padding: 10px 22px; cursor: pointer; }
+  .again:focus-visible, .again.nav-focus { outline: none; transform: scale(1.05); box-shadow: 0 0 0 3px rgba(255,210,122,.5); }
+
+  .err { color: #ffb0a0; background: rgba(255,90,60,.12); border: 1px solid rgba(255,90,60,.4); padding: 14px 18px; border-radius: 14px; }
+  footer { color: var(--muted); font-size: clamp(.72rem,1vw,.85rem); }
+  kbd { background: var(--bg-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; font-family: inherit; font-weight: 700; font-size: .85em; color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2,1fr); overflow-y: auto; } body { overflow: auto; } }
+  @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="eyebrow">Tu recomendador con IA</span>
+        <h1>¿Qué vemos hoy?</h1>
+      </div>
+      <div class="status">
+        <span class="plat"><span class="dot"></span> Disney+</span>
+        <span class="clock" id="clock">21:40</span>
+      </div>
+    </header>
+    <div class="stage" id="stage"></div>
+    <footer>
+      <span>Muévete con <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> y elige con <kbd>OK</kbd>. La IA arma todo según tu test, con tu Disney+.</span>
+    </footer>
+  </div>
+
+<script>
+const PREGUNTAS = [
+  { q: "¿Con quién vas a ver?", sub: "Para ajustar el tono",
+    opts: [
+      { v: "en pareja", big: "En pareja", small: "Algo para los dos" },
+      { v: "solo", big: "Solo", small: "A mi aire" },
+      { v: "con amigos", big: "Con amigos", small: "Ambiente, risas" },
+      { v: "en familia", big: "En familia", small: "Apto para todos" },
+    ]},
+  { q: "¿Qué buscas hoy?", sub: "El mood de la noche",
+    opts: [
+      { v: "reír", big: "Reírme", small: "Comedia, ligero" },
+      { v: "emocionarme", big: "Emocionarme", small: "Algo que llegue" },
+      { v: "adrenalina", big: "Adrenalina", small: "Acción, tensión" },
+      { v: "aprender algo", big: "Aprender algo", small: "Documental" },
+      { v: "algo tranqui", big: "Algo tranqui", small: "Sin exigir nada" },
+    ]},
+  { q: "¿Cuánto tiempo tienes?", sub: "Para no dejarte a medias",
+    opts: [
+      { v: "un rato corto", big: "Un rato corto", small: "Menos de 1h30" },
+      { v: "una peli completa", big: "Una peli completa", small: "Me siento y la veo" },
+      { v: "para engancharme una serie", big: "Una serie", small: "Para engancharme" },
+    ]},
+  { q: "¿Qué tanto quieres pensar?", sub: "Lo último y te recomiendo",
+    opts: [
+      { v: "apagar el cerebro", big: "Apagar el cerebro", small: "Puro disfrute" },
+      { v: "algo que dé para conversar", big: "Para conversar", small: "Que deje algo" },
+    ]},
+];
+
+const stage = document.getElementById("stage");
+let paso = 0;
+const respuestas = [];
+let navEls = [], navIdx = 0;
+
+function setNav(els, idx=0) { navEls = els; navIdx = Math.min(idx, els.length-1); paintNav(); }
+function paintNav() { navEls.forEach((el,i)=>el.classList.toggle("nav-focus", i===navIdx)); const el=navEls[navIdx]; if(el) el.focus(); }
+
+function renderPregunta() {
+  const p = PREGUNTAS[paso];
+  stage.innerHTML = `
+    <div class="test">
+      <div class="progress">${PREGUNTAS.map((_,i)=>`<i class="${i<=paso?'done':''}"></i>`).join("")}</div>
+      <h2 class="q">${p.q}</h2>
+      <div class="qsub">${p.sub}</div>
+      <div class="opts" id="opts">
+        ${p.opts.map((o,i)=>`<button class="opt" data-i="${i}" type="button"><span class="big">${o.big}</span><span class="small">${o.small}</span></button>`).join("")}
+      </div>
+      ${paso>0?`<div class="backrow"><button class="back" id="back" type="button">← Volver</button></div>`:""}
+    </div>`;
+  const opts = [...stage.querySelectorAll(".opt")];
+  opts.forEach(b => b.addEventListener("click", () => elegir(+b.dataset.i)));
+  const back = stage.querySelector("#back");
+  if (back) back.addEventListener("click", volver);
+  setNav([...opts, ...(back?[back]:[])], 0);
+}
+
+function elegir(i) {
+  respuestas[paso] = PREGUNTAS[paso].opts[i].v;
+  if (paso < PREGUNTAS.length - 1) { paso++; renderPregunta(); }
+  else pedirRecomendaciones();
+}
+function volver() { if (paso>0){ paso--; renderPregunta(); } }
+
+function renderCargando() {
+  stage.innerHTML = `<div class="loading"><div class="spin"></div>
+    <div class="big">La IA está eligiendo para ustedes…</div>
+    <div class="small">Buscando en tu Disney+ lo que encaja con tu noche</div></div>`;
+  navEls = [];
+}
+
+async function pedirRecomendaciones() {
+  renderCargando();
+  try {
+    const r = await fetch("/api/recomendar", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ respuestas, preguntas: PREGUNTAS.map(p=>p.q) })
+    });
+    if (!r.ok) throw new Error("El servidor respondió " + r.status);
+    const data = await r.json();
+    renderResultados(data.items || [], data.resumen || "");
+  } catch (e) {
+    stage.innerHTML = `<div class="results"><div class="err">No pude pedir las recomendaciones: ${e.message}</div>
+      <button class="again" id="again" type="button">Reintentar</button></div>`;
+    const a = stage.querySelector("#again"); a.addEventListener("click", pedirRecomendaciones); setNav([a]);
+  }
+}
+
+function gradFor(g){ g=(g||"").toLowerCase();
+  if(g.includes("document"))return"linear-gradient(145deg,#0f5e5a,#1aa39a 70%)";
+  if(g.includes("acción")||g.includes("accion")||g.includes("aventura"))return"linear-gradient(145deg,#7a1f3d,#ff5a3c 75%)";
+  if(g.includes("comedia"))return"linear-gradient(145deg,#b5651d,#ffb547 75%)";
+  if(g.includes("misterio")||g.includes("suspenso")||g.includes("thriller"))return"linear-gradient(145deg,#1f2a5a,#5a6bff 80%)";
+  if(g.includes("musical")||g.includes("romance"))return"linear-gradient(145deg,#6a1f5a,#ff7ab0 78%)";
+  if(g.includes("ciencia"))return"linear-gradient(145deg,#15324f,#2bb6d8 80%)";
+  if(g.includes("histó")||g.includes("histo")||g.includes("drama"))return"linear-gradient(145deg,#2a2342,#8a6bff 82%)";
+  if(g.includes("anima"))return"linear-gradient(145deg,#243b8a,#ffc24b 95%)";
+  return"linear-gradient(145deg,#2a2f66,#6a74d6 80%)"; }
+const AV = { alta:"En Disney+", media:"Casi seguro", baja:"Por confirmar" };
+
+function renderResultados(items, resumen) {
+  stage.innerHTML = `<div class="results">
+    <div class="rhead"><div class="rtitle">${resumen || "Para tu noche"}</div>
+      <button class="again" id="again" type="button">↻ Otro test</button></div>
+    <div class="grid" id="grid"></div></div>`;
+  const grid = stage.querySelector("#grid");
+  items.forEach(it => {
+    const c = document.createElement("article"); c.className="card"; c.tabIndex=0;
+    const tipo = it.tipo==="serie"?"Serie":"Película"; const av = it.confianza||"media";
+    c.innerHTML = `<div class="poster" style="background:${gradFor(it.genero)}">
+        <span class="tag">${tipo}</span>
+        <span class="avail ${av}"><span class="d"></span>${AV[av]||"Casi seguro"}</span>
+        <span class="ptitle">${it.titulo}</span></div>
+      <div class="cbody"><span class="meta">${it.anio} · ${it.genero} · ${it.duracion}</span>
+        <span class="why">${it.porque}</span><span class="play">▶ Abrir en Disney+</span></div>`;
+    grid.appendChild(c);
+  });
+  const again = stage.querySelector("#again");
+  again.addEventListener("click", reiniciar);
+  setNav([...grid.querySelectorAll(".card"), again], 0);
+}
+
+function reiniciar(){ paso=0; respuestas.length=0; renderPregunta(); }
+
+// Navegación tipo control (grilla simple en 1 dimensión con salto visual)
+document.addEventListener("keydown", (e) => {
+  if (!navEls.length) return;
+  const k = e.key;
+  if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," "].includes(k)) return;
+  e.preventDefault();
+  if (k==="Enter"||k===" ") { navEls[navIdx].click(); return; }
+  if (k==="ArrowRight"||k==="ArrowDown") navIdx = Math.min(navIdx+1, navEls.length-1);
+  if (k==="ArrowLeft"||k==="ArrowUp") navIdx = Math.max(navIdx-1, 0);
+  paintNav();
+});
+
+function tick(){ const d=new Date(); document.getElementById("clock").textContent =
+  String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+tick(); setInterval(tick, 10000);
+
+renderPregunta();
+</script>
+</body>
+</html>

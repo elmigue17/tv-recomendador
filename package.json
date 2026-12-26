@@ -1,0 +1,13 @@
+{
+  "name": "tv-recomendador",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Recomendador de pelis/series con IA para la TV, segun un test rapido",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
