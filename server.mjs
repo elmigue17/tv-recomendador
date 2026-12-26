@@ -28,7 +28,7 @@ Plataformas disponibles: ${PLATAFORMAS.join(", ")}.
 Reglas:
 - SOLO recomienda títulos que creas disponibles HOY en esas plataformas en ${PAIS}. Si dudas, marca confianza "media" o "baja". No inventes.
 - Usa las respuestas del test para acertar el tono, el tiempo y el tipo.
-- Devuelve 4 recomendaciones variadas entre sí.
+- Devuelve 8 recomendaciones variadas entre sí, de la mejor a la peor. Después se comprueba cuáles están en el catálogo.
 - "porque": UNA frase (máx 16 palabras) que conecte con lo que pidió.
 - "resumen": frase corta tipo título para la pantalla de resultados (máx 8 palabras).
 Responde SOLO con JSON válido, sin texto ni \`\`\`:
@@ -38,7 +38,7 @@ Responde SOLO con JSON válido, sin texto ni \`\`\`:
     method: "POST",
     headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: "claude-sonnet-5-5", max_tokens: 2500, system,
+      model: "claude-sonnet-5-5", max_tokens: 4000, system,
       messages: [{ role: "user", content: `Respuestas del test:\n${pares}` }]
     })
   });
@@ -49,7 +49,7 @@ Responde SOLO con JSON válido, sin texto ni \`\`\`:
 }
 
 // Tope diario de llamadas a Claude: la URL es publica y la key la paga Miguel.
-const TOPE_DIARIO = Number(process.env.TOPE_DIARIO || 80);
+const TOPE_DIARIO = Number(process.env.TOPE_DIARIO || 150);
 let dia = "", usadas = 0;
 function gastar() {
   const hoy = new Date().toISOString().slice(0, 10);
@@ -87,6 +87,31 @@ async function buscarEnlace(titulo, anio, tipo) {
   return url;
 }
 
+// La ficha en la web de Peru trae titulo solo si esta disponible aqui.
+async function tituloEnPeru(url) {
+  const r = await fetch(url.replace("disneyplus.com/", "disneyplus.com/es-pe/"), {
+    headers: { "user-agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(15000)
+  });
+  if (!r.ok) throw new Error(`Disney+ ${r.status}`);
+  return (await r.text()).match(/<meta property="og:title" content="(?:Ver )?([^"]+?) \| Disney\+"/)?.[1] || null;
+}
+
+// Deja solo los titulos comprobados en Peru, de a 4 para no buscar de mas.
+async function comprobar(items) {
+  const buenos = [];
+  for (let i = 0; i < items.length && buenos.length < 4; i += 4) {
+    const tanda = await Promise.all(items.slice(i, i + 4).map(async it => {
+      try {
+        const url = await buscarEnlace(it.titulo, it.anio, it.tipo);
+        if (!url || !(await tituloEnPeru(url))) return null;
+        return { ...it, url, confianza: "alta" };
+      } catch (e) { console.error("Comprobando", it.titulo, e.message); return null; }
+    }));
+    buenos.push(...tanda.filter(Boolean));
+  }
+  return buenos.slice(0, 4);
+}
+
 const server = createServer(async (req, res) => {
   if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
@@ -104,6 +129,8 @@ const server = createServer(async (req, res) => {
         } else {
           gastar();
           out = await recomendar(pedido.respuestas || [], pedido.preguntas || []);
+          out.items = await comprobar(out.items || []);
+          if (!out.items.length) throw new Error("No pude comprobar títulos en Disney+, prueba de nuevo");
         }
         res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
         res.end(JSON.stringify(out));

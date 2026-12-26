@@ -258,8 +258,8 @@ async function abrir(item) {
   if (abriendo) return;
   abriendo = true;
   aviso("Abriendo " + item.titulo + "…");
-  let url = null;
-  try {
+  let url = item.url || null;
+  if (!url) try {
     const r = await fetch("/api/enlace", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ titulo: item.titulo, anio: item.anio, tipo: item.tipo }) });
     if (r.ok) url = (await r.json()).url;
