@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre">Botón de inicio</string>
+    <string name="descripcion">Hace que el botón de apps del control vuelva al inicio. No lee la pantalla ni guarda teclas.</string>
+</resources>

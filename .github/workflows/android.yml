@@ -34,3 +34,10 @@ jobs:
           name: quevemos-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Upload boton APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: boton-apk
+          path: android/boton/build/outputs/apk/debug/boton-debug.apk
+          if-no-files-found: error
